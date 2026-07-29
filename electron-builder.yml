@@ -1,0 +1,40 @@
+appId: com.aion.prospect
+productName: Aion Prospect
+copyright: Copyright © 2026
+
+directories:
+  output: dist
+  buildResources: build
+
+files:
+  - out/**/*
+
+win:
+  icon: build/icon.ico
+  sign: false
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Aion Prospect
+  perMachine: false
+
+extraResources:
+  - from: data
+    to: data
+    filter:
+      - "**/*"
+  - from: .
+    to: .
+    filter:
+      - ".env"
+      - ".env.example"
