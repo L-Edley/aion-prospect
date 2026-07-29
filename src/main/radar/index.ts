@@ -72,20 +72,21 @@ export async function radarBuscar(
 
     try {
       saveEmpresa(empresa)
-      acumulado++
       todas.push(empresa)
     } catch (err) {
       console.error(`[radar] Erro ao salvar "${b.nome}":`, err)
+    } finally {
+      acumulado++
+      sender.send("radar:progresso", {
+        current: acumulado,
+        total: totalEsperado,
+        empresa,
+      })
     }
-
-    sender.send("radar:progresso", {
-      current: acumulado,
-      total: totalEsperado,
-      empresa,
-    })
   }
 
-  console.log(`[radar] Salvamento concluído: ${acumulado} empresas salvas`)
+  const salvas = todas.length
+  console.log(`[radar] Salvamento concluído: ${salvas} salvas de ${acumulado} processadas`)
   return { total: acumulado, empresas: todas }
 }
 

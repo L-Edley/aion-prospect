@@ -184,21 +184,26 @@ export class ApifyProvider implements BuscaEmpresasProvider {
   }): Promise<EmpresaBruta[]> {
     const variacoes = gerarVariacoesBusca(params.nicho, params.cidade)
     const limitePorBusca = Math.max(20, Math.min(Math.ceil(params.limite / variacoes.length), 60))
+    const CONCORRENCIA = 2
 
-    console.log(`[apify] Buscando com ${variacoes.length} variações: ${variacoes.join(" | ")}`)
-
-    const resultados = await Promise.allSettled(
-      variacoes.map((q) =>
-        startRun(q, limitePorBusca).then((run) => pollRun(run.id).then((r) => fetchResults(r.datasetId))),
-      ),
-    )
+    console.log(`[apify] Buscando com ${variacoes.length} variações (concorrência=${CONCORRENCIA}): ${variacoes.join(" | ")}`)
 
     const allItems: Record<string, unknown>[] = []
-    for (const r of resultados) {
-      if (r.status === "fulfilled") {
-        allItems.push(...r.value)
-      } else {
-        console.error(`[apify] Uma das buscas falhou:`, r.reason)
+
+    for (let i = 0; i < variacoes.length; i += CONCORRENCIA) {
+      const batch = variacoes.slice(i, i + CONCORRENCIA)
+      const resultados = await Promise.allSettled(
+        batch.map((q) =>
+          startRun(q, limitePorBusca).then((run) => pollRun(run.id).then((r) => fetchResults(r.datasetId))),
+        ),
+      )
+
+      for (const r of resultados) {
+        if (r.status === "fulfilled") {
+          allItems.push(...r.value)
+        } else {
+          console.error(`[apify] Uma das buscas falhou:`, r.reason)
+        }
       }
     }
 

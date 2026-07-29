@@ -388,8 +388,12 @@ export default function App() {
       if (!res.success) {
         setErro(formatError(res.error ?? "Erro desconhecido"));
       } else if (res.data?.empresas) {
+        const qtd = res.data.empresas.length;
+        console.log("[DEBUG] buscar: dados recebidos do invoke:", qtd, "empresas");
         setEmpresas(res.data.empresas);
-        setEtapaAtual(`Busca concluída: ${res.data.empresas.length} empresas encontradas`);
+        setEtapaAtual(`Busca concluída: ${qtd} empresas encontradas`);
+      } else {
+        console.warn("[DEBUG] buscar: res.data.empresas está undefined. res:", JSON.stringify(res).slice(0, 300));
       }
     } catch (err) {
       setErro(formatError(err));
@@ -525,7 +529,12 @@ export default function App() {
       cleanupStatus();
       cleanupRadar();
       if (!radarRes.success) { setErro(formatError(radarRes.error ?? "")); setRodandoDia(false); return; }
-      if (radarRes.data?.empresas) setEmpresas(radarRes.data.empresas);
+      if (radarRes.data?.empresas) {
+        console.log("[DEBUG] rodarDia: dados recebidos do invoke:", radarRes.data.empresas.length, "empresas");
+        setEmpresas(radarRes.data.empresas);
+      } else {
+        console.warn("[DEBUG] rodarDia: radarRes.data.empresas está undefined");
+      }
 
       setEtapaAtual("Diagnosticando...");
       setProgresso({ current: 0, total: 0 });
