@@ -26,7 +26,7 @@ declare global {
       };
       diagnostico: {
         analisar: (params?: unknown) => Promise<{ success: boolean; data?: unknown; error?: string }>;
-        processarPendentes: () => Promise<{ success: boolean; data?: { total: number }; error?: string }>;
+        processarPendentes: (empresaIds?: number[]) => Promise<{ success: boolean; data?: { total: number }; error?: string }>;
         onProgresso: (callback: (data: {
           current: number;
           total: number;
@@ -45,7 +45,7 @@ declare global {
       };
       score: {
         calcular: (params?: unknown) => Promise<{ success: boolean; data?: unknown; error?: string }>;
-        calcularTudo: () => Promise<{ success: boolean; data?: { total: number }; error?: string }>;
+        calcularTudo: (empresaIds?: number[]) => Promise<{ success: boolean; data?: { total: number }; error?: string }>;
         onProgresso: (callback: (data: {
           current: number;
           total: number;
@@ -121,6 +121,7 @@ declare global {
 }
 
 interface EmpresaItem {
+  id?: number;
   nome: string;
   telefone: string | null;
   endereco: string | null;
@@ -529,12 +530,9 @@ export default function App() {
       cleanupStatus();
       cleanupRadar();
       if (!radarRes.success) { setErro(formatError(radarRes.error ?? "")); setRodandoDia(false); return; }
-      if (radarRes.data?.empresas) {
-        console.log("[DEBUG] rodarDia: dados recebidos do invoke:", radarRes.data.empresas.length, "empresas");
-        setEmpresas(radarRes.data.empresas);
-      } else {
-        console.warn("[DEBUG] rodarDia: radarRes.data.empresas está undefined");
-      }
+      const ids = radarRes.data?.empresas?.map((e: EmpresaItem) => e.id).filter(Boolean) as number[] | undefined;
+      if (radarRes.data?.empresas) setEmpresas(radarRes.data.empresas);
+      console.log("[DEBUG] rodarDia: empresas IDs para diagnóstico/score:", ids?.length ?? 0);
 
       setEtapaAtual("Diagnosticando...");
       setProgresso({ current: 0, total: 0 });
@@ -542,7 +540,7 @@ export default function App() {
         setProgresso({ current: data.current, total: data.total });
         setDiagnosticos((prev) => [...prev, data.diagnostico]);
       });
-      const diagRes = await window.electronAPI.diagnostico.processarPendentes();
+      const diagRes = await window.electronAPI.diagnostico.processarPendentes(ids);
       cleanupDiag();
       if (!diagRes.success) { setErro(formatError(diagRes.error ?? "")); setRodandoDia(false); return; }
 
@@ -552,7 +550,7 @@ export default function App() {
         setProgresso({ current: data.current, total: data.total });
         setScores((prev) => [...prev, data.score]);
       });
-      const scoreRes = await window.electronAPI.score.calcularTudo();
+      const scoreRes = await window.electronAPI.score.calcularTudo(ids);
       cleanupScore();
       if (!scoreRes.success) { setErro(formatError(scoreRes.error ?? "")); setRodandoDia(false); return; }
 

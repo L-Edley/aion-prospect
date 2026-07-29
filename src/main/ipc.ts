@@ -47,9 +47,9 @@ export function registerIpcHandlers() {
 
   ipcMain.handle("diagnostico:analisar", wrap(diagnosticoAnalisar));
 
-  ipcMain.handle("diagnostico:processarPendentes", async (event) => {
+  ipcMain.handle("diagnostico:processarPendentes", async (event, empresaIds) => {
     try {
-      const result = await processarPendentes(event.sender);
+      const result = await processarPendentes(event.sender, empresaIds as number[] | undefined);
       return { success: true, data: result };
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
@@ -58,9 +58,9 @@ export function registerIpcHandlers() {
   });
   ipcMain.handle("score:calcular", wrap(scoreCalcular));
 
-  ipcMain.handle("score:calcularTudo", async (event) => {
+  ipcMain.handle("score:calcularTudo", async (event, empresaIds) => {
     try {
-      const result = await scoreCalcularAll(event.sender);
+      const result = await scoreCalcularAll(event.sender, empresaIds as number[] | undefined);
       return { success: true, data: result };
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);

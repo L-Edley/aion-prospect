@@ -71,8 +71,8 @@ export async function radarBuscar(
     }
 
     try {
-      saveEmpresa(empresa)
-      todas.push(empresa)
+      const salva = saveEmpresa(empresa)
+      todas.push(salva)
     } catch (err) {
       console.error(`[radar] Erro ao salvar "${b.nome}":`, err)
     } finally {

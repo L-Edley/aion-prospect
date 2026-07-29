@@ -49,20 +49,24 @@ function resumoFallback(score: number): string {
 
 export async function calcular(
   sender: WebContents,
+  empresaIds?: number[],
 ): Promise<{ total: number }> {
   const db = getDb();
 
-  const rows = db
-    .prepare(
-      `SELECT d.empresa_id, e.nome AS empresa_nome,
-              d.tem_site, d.site_lento, d.tem_ssl, d.dominio_proprio,
-              e.nota, e.quantidade_reviews AS qtd_reviews
-       FROM diagnosticos d
-       JOIN empresas e ON e.id = d.empresa_id
-       LEFT JOIN scores s ON s.empresa_id = d.empresa_id
-       WHERE s.id IS NULL`,
-    )
-    .all() as DiagnosticoRow[];
+  let sql = `SELECT d.empresa_id, e.nome AS empresa_nome,
+                    d.tem_site, d.site_lento, d.tem_ssl, d.dominio_proprio,
+                    e.nota, e.quantidade_reviews AS qtd_reviews
+             FROM diagnosticos d
+             JOIN empresas e ON e.id = d.empresa_id
+             LEFT JOIN scores s ON s.empresa_id = d.empresa_id
+             WHERE s.id IS NULL`;
+  const params: unknown[] = [];
+  if (empresaIds && empresaIds.length > 0) {
+    sql += ` AND d.empresa_id IN (${empresaIds.map(() => "?").join(",")})`;
+    params.push(...empresaIds);
+  }
+
+  const rows = db.prepare(sql).all(...params) as DiagnosticoRow[];
 
   const total = rows.length;
   let processados = 0;

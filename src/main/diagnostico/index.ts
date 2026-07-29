@@ -76,16 +76,20 @@ async function processarUmaComTimeout(row: Record<string, unknown>): Promise<Dia
 
 export async function processarPendentes(
   sender: WebContents,
+  empresaIds?: number[],
 ): Promise<{ total: number }> {
   const db = getDb();
 
-  const empresas = db
-    .prepare(
-      `SELECT e.* FROM empresas e
-       LEFT JOIN diagnosticos d ON d.empresa_id = e.id
-       WHERE d.id IS NULL`,
-    )
-    .all() as Array<Record<string, unknown>>;
+  let sql = `SELECT e.* FROM empresas e
+             LEFT JOIN diagnosticos d ON d.empresa_id = e.id
+             WHERE d.id IS NULL`;
+  const params: unknown[] = [];
+  if (empresaIds && empresaIds.length > 0) {
+    sql += ` AND e.id IN (${empresaIds.map(() => "?").join(",")})`;
+    params.push(...empresaIds);
+  }
+
+  const empresas = db.prepare(sql).all(...params) as Array<Record<string, unknown>>;
 
   const total = empresas.length;
   console.log(`[diagnostico] ${total} empresas pendentes de diagnóstico`);

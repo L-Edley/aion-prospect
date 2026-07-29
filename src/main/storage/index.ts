@@ -147,7 +147,7 @@ export function saveEmpresa(empresa: Empresa): Empresa {
       empresa.place_id,
     );
 
-    return { ...empresa };
+    return { ...empresa, id: existing.id };
   }
 
   const result = db.prepare(`
@@ -170,7 +170,7 @@ export function saveEmpresa(empresa: Empresa): Empresa {
     empresa.data_coleta,
   );
 
-  return { ...empresa };
+  return { ...empresa, id: result.lastInsertRowid as number };
 }
 
 function rowToEmpresa(row: Record<string, unknown>): Empresa {

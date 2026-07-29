@@ -26,7 +26,7 @@ const api = {
 
   diagnostico: {
     analisar: (params?: unknown) => ipcRenderer.invoke("diagnostico:analisar", params),
-    processarPendentes: () => ipcRenderer.invoke("diagnostico:processarPendentes"),
+    processarPendentes: (empresaIds?: number[]) => ipcRenderer.invoke("diagnostico:processarPendentes", empresaIds),
     onProgresso: (callback: (data: unknown) => void) => {
       const handler = (_: unknown, data: unknown) => callback(data);
       ipcRenderer.on("diagnostico:progresso", handler);
@@ -36,7 +36,7 @@ const api = {
 
   score: {
     calcular: (params?: unknown) => ipcRenderer.invoke("score:calcular", params),
-    calcularTudo: () => ipcRenderer.invoke("score:calcularTudo"),
+    calcularTudo: (empresaIds?: number[]) => ipcRenderer.invoke("score:calcularTudo", empresaIds),
     onProgresso: (callback: (data: unknown) => void) => {
       const handler = (_: unknown, data: unknown) => callback(data);
       ipcRenderer.on("score:progresso", handler);
